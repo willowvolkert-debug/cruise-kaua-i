@@ -14,7 +14,9 @@ Deno.serve(async (req) => {
     const allUsers = await base44.asServiceRole.entities.User.list();
     
     let eligible: any[];
-    if (targetGroup === 'verified_drivers') {
+    if (targetGroup === 'paused_inactive') {
+      eligible = allUsers.filter(u => u.phone_number && u.sms_notifications_enabled === false && u.sms_disabled_inactivity === true);
+    } else if (targetGroup === 'verified_drivers') {
       eligible = allUsers.filter(u => u.user_type === 'driver' && u.phone_number && u.sms_notifications_enabled === true);
     } else {
       eligible = allUsers.filter(u => u.phone_number && u.sms_notifications_enabled === true);
