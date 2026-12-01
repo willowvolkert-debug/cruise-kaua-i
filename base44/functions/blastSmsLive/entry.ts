@@ -13,12 +13,20 @@ Deno.serve(async (req) => {
 
     const allUsers = await base44.asServiceRole.entities.User.list();
     
-    let eligible;
+    let eligible: any[];
     if (targetGroup === 'verified_drivers') {
       eligible = allUsers.filter(u => u.user_type === 'driver' && u.phone_number && u.sms_notifications_enabled === true);
     } else {
       eligible = allUsers.filter(u => u.phone_number && u.sms_notifications_enabled === true);
     }
+
+    const seenPhones = new Set();
+    eligible = eligible.filter(u => {
+      const key = u.phone_number.replace(/\D/g, '').slice(-10);
+      if (seenPhones.has(key)) return false;
+      seenPhones.add(key);
+      return true;
+    });
 
     const accountSid = Deno.env.get('TWILIO_ACCOUNT_SID');
     const authToken = Deno.env.get('TWILIO_AUTH_TOKEN');
